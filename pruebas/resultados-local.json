@@ -1,0 +1,298 @@
+{
+  "fecha": "2026-12-14T15:37:04.306Z",
+  "base": "http://localhost:8787",
+  "total": 58,
+  "fallos": 0,
+  "res": [
+    {
+      "prueba": "API sin sesión devuelve 401",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Exportación sin sesión bloqueada",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Código de la app sin sesión no se sirve",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Cabeceras: noindex y CSP",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Contraseña incorrecta rechazada",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Cookie falsificada rechazada",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Redirige a acceso",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Acceso correcto muestra el dashboard",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Cookie HttpOnly, Secure, SameSite=Strict",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Escritura sin cabecera anti-CSRF bloqueada",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Columna interna no se asigna por defecto",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Importa 3 y descarta 1 duplicado",
+      "ok": true,
+      "detalle": "4/4 · 3 nuevos · 1 duplicados"
+    },
+    {
+      "prueba": "Normaliza nombre, localidad y provincia",
+      "ok": true,
+      "detalle": "[\"Agrotienda Prueba Uno\",\"Villaejemplo\",\"Lugo\"]"
+    },
+    {
+      "prueba": "Provincia La Coruña → A Coruña y tipo mascotas",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Base de terceros entra sin autorización de contacto",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Misma razón social → sucursal",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "El campo interno no se guardó",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Score definitivo correcto (7)",
+      "ok": true,
+      "detalle": "7"
+    },
+    {
+      "prueba": "Segmentos A y C",
+      "ok": true,
+      "detalle": "[\"A\",\"C\"]"
+    },
+    {
+      "prueba": "Recomienda Local + Web con catálogo a una agrotienda",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Ticket 940 € y recurrente 78 €/mes",
+      "ok": true,
+      "detalle": "940 / 78"
+    },
+    {
+      "prueba": "Estado pasa a «Oportunidad identificada»",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Oportunidad muy alta y prioridad alta",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Faltan esenciales → score provisional en rango",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Revisión automática de la web responde",
+      "ok": true,
+      "detalle": "robots.txt no permite el análisis automático: revisar a mano"
+    },
+    {
+      "prueba": "Revisión automática de una web que lo permite: W1, W3 y W6 propuestos",
+      "ok": true,
+      "detalle": "W1=si W6=si W3=si K1=nd K3=nd"
+    },
+    {
+      "prueba": "No deja pasar a Contactado sin autorización",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "No deja registrar una llamada sin autorización",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Con solicitud entrante sí deja pasar a Contactado",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Genera diagnóstico y borradores con precios reales",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Los precios no se pueden cambiar desde la app",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Una campaña nueva no puede nacer activa",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Dashboard: 1 cliente, 750 € de alta, MRR 78 €",
+      "ok": true,
+      "detalle": "[1,750,78]"
+    },
+    {
+      "prueba": "Dashboard: CAC 50 € y 1 contactado",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Finanzas: ARR = MRR × 12",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Finanzas: punto de equilibrio calculado",
+      "ok": true,
+      "detalle": "3"
+    },
+    {
+      "prueba": "Vista #/",
+      "ok": true,
+      "detalle": "Dashboard ejecutivo"
+    },
+    {
+      "prueba": "Vista #/establecimientos",
+      "ok": true,
+      "detalle": "Establecimientos"
+    },
+    {
+      "prueba": "Vista #/pipeline",
+      "ok": true,
+      "detalle": "Pipeline comercial"
+    },
+    {
+      "prueba": "Vista #/auditoria",
+      "ok": true,
+      "detalle": "Auditoría digital"
+    },
+    {
+      "prueba": "Vista #/campanas",
+      "ok": true,
+      "detalle": "Campañas"
+    },
+    {
+      "prueba": "Vista #/agenda",
+      "ok": true,
+      "detalle": "Agenda y seguimiento"
+    },
+    {
+      "prueba": "Vista #/clientes",
+      "ok": true,
+      "detalle": "Clientes activos"
+    },
+    {
+      "prueba": "Vista #/ingresos",
+      "ok": true,
+      "detalle": "Ingresos y finanzas"
+    },
+    {
+      "prueba": "Vista #/config?tab=automatizaciones",
+      "ok": true,
+      "detalle": "Configuración y automatizaciones"
+    },
+    {
+      "prueba": "Vista #/e/1",
+      "ok": true,
+      "detalle": "Agrotienda Prueba Uno"
+    },
+    {
+      "prueba": "Vista #/e/1?tab=textos",
+      "ok": true,
+      "detalle": "Agrotienda Prueba Uno"
+    },
+    {
+      "prueba": "320px sin desborde horizontal #/",
+      "ok": true,
+      "detalle": "exceso 0px"
+    },
+    {
+      "prueba": "320px sin desborde horizontal #/establecimientos",
+      "ok": true,
+      "detalle": "exceso 0px"
+    },
+    {
+      "prueba": "320px sin desborde horizontal #/e/1?tab=auditoria",
+      "ok": true,
+      "detalle": "exceso 0px"
+    },
+    {
+      "prueba": "320px sin desborde horizontal #/ingresos",
+      "ok": true,
+      "detalle": "exceso 0px"
+    },
+    {
+      "prueba": "390px sin desborde horizontal #/",
+      "ok": true,
+      "detalle": "exceso 0px"
+    },
+    {
+      "prueba": "390px sin desborde horizontal #/establecimientos",
+      "ok": true,
+      "detalle": "exceso 0px"
+    },
+    {
+      "prueba": "390px sin desborde horizontal #/e/1?tab=auditoria",
+      "ok": true,
+      "detalle": "exceso 0px"
+    },
+    {
+      "prueba": "390px sin desborde horizontal #/ingresos",
+      "ok": true,
+      "detalle": "exceso 0px"
+    },
+    {
+      "prueba": "Cambio de contraseña: la nueva entra y la anterior no",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "El hash de la contraseña no sale en la exportación",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "prueba": "Sin errores de JavaScript en consola",
+      "ok": true,
+      "detalle": ""
+    }
+  ]
+}

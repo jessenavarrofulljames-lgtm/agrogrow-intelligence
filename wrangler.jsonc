@@ -1,0 +1,21 @@
+// AgroGrow Intelligence · aplicación PRIVADA (Worker + D1 + archivos estáticos).
+// No añadir dominios ni rutas públicas sin aprobación de Jesse. Secretos: APP_USER, APP_PASSWORD_HASH, SESSION_SECRET (wrangler secret put).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "agrogrow-intelligence",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "single-page-application"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "agrogrow-intelligence", "database_id": "d2c0a20b-d061-4b65-b3d6-a512c822df2b", "migrations_dir": "migrations" }
+  ],
+  "vars": { "ENTORNO": "privado", "APP_USER": "agrogrow" },
+  "observability": { "enabled": true }
+}
