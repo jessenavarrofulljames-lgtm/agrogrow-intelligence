@@ -10,11 +10,13 @@
 - Desplegado en https://agrogrow-intelligence.agrogrow.workers.dev con Workers Builds (cada push a `main` publica). Secretos puestos. Comprobado en vivo el 15/12: sin sesión redirige a `/login` y la API da 401; contraseña incorrecta 401; con sesión, dashboard, finanzas y establecimientos 200 (base vacía); CSP, HSTS y noindex activos.
 - Hoja importada por Jesse (15/12): 1.308 registros. Origen corregido a base autorizada y contacto «no autorizado».
 - Auditoría piloto de 25 (15/12) con fuentes públicas: 11 verificados, 13 dudosos, ningún score definitivo (sin acceso a Maps ni redes desde el entorno). Corregido: oportunidad «sin datos» por debajo del 40 % de cobertura y enlaces de comprobación manual en la ficha. Informe: https://claude.ai/artifact/LSrEechgExezkAspXQhzdN
+- Filtro previo (15/12): 815 auditables, 481 persona física sin nombre comercial, 12 no comercio.
+- Lote de 100 (15/12) con fuentes públicas: 69 verificados, 31 dudosos, 15 con encaje bajo, ningún score definitivo. 52 candidatos para revisión manual (18 de prioridad 1: sin web y con ficha de Google). Lista por códigos: https://claude.ai/artifact/SGH9eUf5RKWHXwRkfVNuxQ
 
 ## Pendiente
 1. Jesse: cambiar la contraseña inicial (Configuración → Acceso) y poner `main` como rama por defecto en GitHub.
-2. Comprobación manual (Maps, Facebook, Instagram) de los 8 candidatos del piloto con oportunidad alta o media.
-3. Decidir el filtro previo y el siguiente lote (100) tras revisar el informe del piloto.
+2. Comprobación manual (Maps, Facebook, Instagram) de los 8 candidatos del piloto y de la prioridad 1 del lote de 100.
+3. Decidir si se audita otro lote de 100. Mejora pendiente del filtro: nombres de persona de dos palabras pasan como auditables.
 4. Escalado por lotes, plan de 60 días, newsletter, Google Ads y Meta Ads (en borrador, sin gastos ni envíos sin aprobación).
 
 ## Bloqueado o con decisión de Jesse
