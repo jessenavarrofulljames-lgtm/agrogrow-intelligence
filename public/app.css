@@ -52,7 +52,7 @@ main { padding: 22px clamp(14px, 3vw, 36px) 60px; min-width: 0; }
 .etq.real { background: var(--ls); color: var(--dg); }
 .etq.hip { background: var(--warn-bg); color: var(--warn); }
 .op-muy_alta { background: var(--dg); color: #fff; } .op-alta { background: var(--mg); color: #fff; }
-.op-media { background: var(--ls); color: var(--dg); } .op-baja { background: #eceeea; color: var(--mute); }
+.op-media { background: var(--ls); color: var(--dg); } .op-baja { background: #eceeea; color: var(--mute); } .op-sin_datos { background: #fff; color: var(--mute); border: 1px dashed #b8beb4; }
 .pr-alta { background: var(--dg); color: #fff; } .pr-media { background: var(--ls); color: var(--dg); } .pr-baja { background: #eceeea; } .pr-datos { background: var(--warn-bg); color: var(--warn); }
 
 button, .btn { font: 600 .9rem Inter, sans-serif; border-radius: 8px; border: 1px solid var(--dg); background: var(--dg); color: #fff; padding: 8px 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; }

@@ -135,10 +135,12 @@ export type Resultado = {
   definitivo: boolean;
   faltanEsenciales: string[];
   bloques: { id: string; nombre: string; max: number; obtenidos: number; conocidos: number }[];
-  oportunidad: 'muy_alta' | 'alta' | 'media' | 'baja';
+  oportunidad: 'muy_alta' | 'alta' | 'media' | 'baja' | 'sin_datos';
   deficiencias: { id: string; nombre: string; valor: Valor; puntosPerdidos: number }[];
   pendientes: string[];
 };
+
+export const COBERTURA_MIN_OPORTUNIDAD = 40;
 
 export function clasificar(score: number): Resultado['oportunidad'] {
   if (score <= 30) return 'muy_alta';
@@ -179,7 +181,8 @@ export function calcularScore(input: Respuestas): Resultado {
   const puntual = conocidos > 0 ? Math.round((obtenidos / conocidos) * 100) : 0;
   const score = definitivo ? min : null;
   // La oportunidad se calcula con el score definitivo o, si no lo hay, con el punto medio del rango.
-  const oportunidad = clasificar(score ?? Math.round((min + max) / 2));
+  // Con menos del 40 % de cobertura el rango es demasiado amplio: no se clasifica (piloto 15/12/2026).
+  const oportunidad: Resultado['oportunidad'] = score === null && cobertura < COBERTURA_MIN_OPORTUNIDAD ? 'sin_datos' : clasificar(score ?? Math.round((min + max) / 2));
   deficiencias.sort((a, b) => b.puntosPerdidos - a.puntosPerdidos);
   return { version: RUBRICA_VERSION, score, min, max, puntual, cobertura, confianza, definitivo, faltanEsenciales, bloques, oportunidad, deficiencias, pendientes };
 }

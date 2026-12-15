@@ -16,7 +16,19 @@ const hoyISO = () => new Date().toISOString().slice(0, 10);
 const urlSegura = (u) => (/^https?:\/\//i.test(u || '') ? u : u ? 'https://' + u : '');
 const nombreEstado = (k) => META.estados.find((e) => e[0] === k)?.[1] || k;
 const nombreAut = (k) => META.autorizaciones.find((e) => e[0] === k)?.[1] || k;
-const OPORT = { muy_alta: 'Muy alta', alta: 'Alta', media: 'Media', baja: 'Baja' };
+/** Enlaces de búsqueda para completar a mano lo que no se ve desde el servidor (ficha de Google, Facebook, Instagram). */
+function buscadores(e) {
+  const q = (e.nombre_comercial || '') + ' ' + (e.localidad || '');
+  const u = (base, t) => `<a href="${base}${encodeURIComponent(t)}" target="_blank" rel="noopener noreferrer">`;
+  return [
+    u('https://www.google.com/maps/search/', q) + 'Google Maps</a>',
+    u('https://www.google.com/search?q=', q) + 'Google</a>',
+    u('https://www.facebook.com/search/pages/?q=', q) + 'Facebook</a>',
+    u('https://www.google.com/search?q=site%3Ainstagram.com+', q) + 'Instagram</a>',
+  ].join(' · ');
+}
+
+const OPORT = { muy_alta: 'Muy alta', alta: 'Alta', media: 'Media', baja: 'Baja', sin_datos: 'Sin datos suficientes' };
 const PRIOR = { alta: 'Alta', media: 'Media', baja: 'Baja', datos: 'Faltan datos' };
 const SERV = { local: 'Arranque Local', web: 'Web', catalogo: 'Web con catálogo', visible: 'Visible', activo: 'Activo', impulso: 'Impulso', mant_web: 'Mant. web', mant_catalogo: 'Mant. catálogo' };
 const AUT_OK = new Set(['solicitud_entrante', 'consentimiento', 'relacion_previa']);
@@ -349,6 +361,7 @@ function tabResumen(cont, d) {
       <dt>Prioridad</dt><dd>${e.prioridad ? `<span class="etq pr-${e.prioridad}">${PRIOR[e.prioridad]}</span>` : '—'}</dd></dl>
       ${defs.length ? `<h3 style="margin-top:12px">Principales deficiencias</h3><ul>${defs.slice(0, 6).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       ${e.argumento ? `<h3>Argumento</h3><p>${esc(e.argumento)}</p>` : ''}` : '<p class="muted">Sin auditar todavía.</p>'}
+      <p class="buscar"><span class="muted">Comprobar a mano:</span> ${buscadores(e)}</p>
       <a class="btn sec" href="#/e/${e.id}?tab=auditoria">${e.fecha_auditoria ? 'Revisar auditoría' : 'Auditar ahora'}</a>
     </section>
     <section class="card"><h2>Procedencia</h2><dl class="datos">

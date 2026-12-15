@@ -111,6 +111,7 @@ const ok = (n, c, d = '') => (res.push({ prueba: n, ok: !!c, detalle: d }), cons
   // Provisional
   const prov = await api(`/establecimientos/${dos.id}/auditoria`, 'POST', { respuestas: { W1: { v: 'si' }, W6: { v: 'si' } } });
   ok('Faltan esenciales → score provisional en rango', prov.data.resultado.score === null && prov.data.resultado.min === 10 && prov.data.resultado.max === 100 && prov.data.resultado.confianza === 'baja');
+  ok('Cobertura < 40 % → oportunidad «sin datos», no «alta» (piloto)', prov.data.resultado.oportunidad === 'sin_datos' && prov.data.recomendacion.prioridad === 'datos');
 
   // Revisión automática de una web real (la demo)
   const aw = await api(`/establecimientos/${dos.id}/autoweb`, 'POST', {});
