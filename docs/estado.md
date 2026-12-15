@@ -8,11 +8,13 @@
 - MVP del CRM y dashboard (9 módulos) y pruebas: 58/58 en local (seguridad, importación, score, reglas de contacto, contratos, finanzas, cambio de contraseña, 320/390/1440 px).
 - Base D1 creada en Cloudflare (UE) con el esquema aplicado.
 - Desplegado en https://agrogrow-intelligence.agrogrow.workers.dev con Workers Builds (cada push a `main` publica). Secretos puestos. Comprobado en vivo el 15/12: sin sesión redirige a `/login` y la API da 401; contraseña incorrecta 401; con sesión, dashboard, finanzas y establecimientos 200 (base vacía); CSP, HSTS y noindex activos.
+- Hoja importada por Jesse (15/12): 1.308 registros. Origen corregido a base autorizada y contacto «no autorizado».
+- Auditoría piloto de 25 (15/12) con fuentes públicas: 11 verificados, 13 dudosos, ningún score definitivo (sin acceso a Maps ni redes desde el entorno). Corregido: oportunidad «sin datos» por debajo del 40 % de cobertura y enlaces de comprobación manual en la ficha. Informe: https://claude.ai/artifact/LSrEechgExezkAspXQhzdN
 
 ## Pendiente
 1. Jesse: cambiar la contraseña inicial (Configuración → Acceso) y poner `main` como rama por defecto en GitHub.
-2. Importar la hoja autorizada en producción desde la interfaz (Configuración → Importar).
-3. Auditoría piloto de 25 establecimientos con fuentes públicas, revisión de la metodología y correcciones.
+2. Comprobación manual (Maps, Facebook, Instagram) de los 8 candidatos del piloto con oportunidad alta o media.
+3. Decidir el filtro previo y el siguiente lote (100) tras revisar el informe del piloto.
 4. Escalado por lotes, plan de 60 días, newsletter, Google Ads y Meta Ads (en borrador, sin gastos ni envíos sin aprobación).
 
 ## Bloqueado o con decisión de Jesse
