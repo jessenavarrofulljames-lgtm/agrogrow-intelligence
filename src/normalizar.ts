@@ -132,7 +132,9 @@ export function normalizarPais(p: string | null | undefined) {
 }
 
 const PALABRAS_COMERCIALES =
-  /\b(piensos?|agro\w*|tienda|centro|almac[eé]n(es)?|suministros?|comercial|distribuc\w*|distribuidora|mascotas?|animal(es)?|veterinari\w*|cl[ií]nica|grupo|hermanos|hnos|jard[ií]n\w*|garden|pet\w*|zoo\w*|can(in[oa]s?)?|dog\w*|cat|ferreter\w*|granja|agr[ií]col\w*|ganader\w*|semillas|feed|botiga|casa|cereales|forrajes|cooperativa|coop|ads)\b/i;
+  /\b(piensos?|agro\w*|tienda|centro|almac[eé]n(es)?|suministros?|comercial|distribuc\w*|distribuidora|mascotas?|animal(es)?|veterinari\w*|cl[ií]nica|grupo|hermanos|hnos|jard[ií]n\w*|garden|pet\w*|zoo\w*|can(in[oa]s?)?|dog\w*|cat|ferreter\w*|granja|agr[ií]col\w*|ganader\w*|semillas|feed|botiga|casa|cereales|forrajes|cooperativa|coop|ads|vet|c\.?\s?vet)\b/i;
+/** Nombre que empieza por artículo (El Nou Molinet, Sa Botiga, Can Ramon): es un nombre comercial, no una persona. */
+const ARTICULO_INICIAL = /^(el|la|los|las|l'|es|sa|ses|can|ca'n|ca|o|a|os|as)\s/i;
 const NO_COMERCIO = /\b(protectora|asociaci[oó]n|refugio|perrera|ayuntamiento|concello|ajuntament|residencia canina|guarder[ií]a canina|hotel canino|club|federaci[oó]n|fundaci[oó]n|universidad|colegio)\b/i;
 
 /**
@@ -144,9 +146,11 @@ const NO_COMERCIO = /\b(protectora|asociaci[oó]n|refugio|perrera|ayuntamiento|c
 export function filtroPrevio(nombre: string | null | undefined, razon: string | null | undefined): 'persona_fisica' | 'no_comercio' | null {
   const n = sinAcentos(String(nombre || '')).trim();
   const r = sinAcentos(String(razon || '')).trim();
-  if (NO_COMERCIO.test(n) || NO_COMERCIO.test(r)) return 'no_comercio';
   const forma = (s: string) => new RegExp(FORMAS_JURIDICAS.source, 'i').test(s.replace(/[.,]/g, ' '));
-  if (forma(n) || forma(r) || PALABRAS_COMERCIALES.test(n)) return null;
+  const nc = (n.match(NO_COMERCIO) || r.match(NO_COMERCIO))?.[0].toLowerCase();
+  // Un club con forma jurídica (hípica SL) es un negocio; el resto de coincidencias no son comercio.
+  if (nc && !(nc === 'club' && (forma(n) || forma(r)))) return 'no_comercio';
+  if (forma(n) || forma(r) || PALABRAS_COMERCIALES.test(n) || ARTICULO_INICIAL.test(n)) return null;
   if (n.split(/[\s,]+/).filter(Boolean).length >= 3) return 'persona_fisica';
   return null;
 }
