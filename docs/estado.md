@@ -1,4 +1,4 @@
-# Estado · 14/12/2026
+# Estado · 15/12/2026
 
 ## Hecho (comprobado)
 - Revisión de las dos webs en vivo (200, noindex). Precios publicados = aprobados (190/550/750, 49/150/280, 15/29). **La web de AgroGrow no tiene WhatsApp, email ni teléfono, y los textos legales están pendientes: bloquea el lanzamiento.**
@@ -7,13 +7,13 @@
 - Arquitectura, modelo de datos, rúbrica del Digital Score, segmentación y recomendación.
 - MVP del CRM y dashboard (9 módulos) y pruebas: 58/58 en local (seguridad, importación, score, reglas de contacto, contratos, finanzas, cambio de contraseña, 320/390/1440 px).
 - Base D1 creada en Cloudflare (UE) con el esquema aplicado.
+- Desplegado en https://agrogrow-intelligence.agrogrow.workers.dev con Workers Builds (cada push a `main` publica). Secretos puestos. Comprobado en vivo el 15/12: sin sesión redirige a `/login` y la API da 401; contraseña incorrecta 401; con sesión, dashboard, finanzas y establecimientos 200 (base vacía); CSP, HSTS y noindex activos.
 
 ## Pendiente
-1. Conectar el repositorio en Cloudflare (Workers Builds) y primer despliegue.
-2. Secretos `APP_PASSWORD_HASH` y `SESSION_SECRET` (los pongo yo por API cuando exista el Worker) y cambio de contraseña inicial.
-3. Importar la hoja autorizada en producción desde la interfaz (Configuración → Importar).
-4. Auditoría piloto de 25 establecimientos con fuentes públicas, revisión de la metodología y correcciones.
-5. Escalado por lotes, plan de 60 días, newsletter, Google Ads y Meta Ads (en borrador, sin gastos ni envíos sin aprobación).
+1. Jesse: cambiar la contraseña inicial (Configuración → Acceso) y poner `main` como rama por defecto en GitHub.
+2. Importar la hoja autorizada en producción desde la interfaz (Configuración → Importar).
+3. Auditoría piloto de 25 establecimientos con fuentes públicas, revisión de la metodología y correcciones.
+4. Escalado por lotes, plan de 60 días, newsletter, Google Ads y Meta Ads (en borrador, sin gastos ni envíos sin aprobación).
 
 ## Bloqueado o con decisión de Jesse
 - **Lanzamiento comercial**: falta el canal de contacto de AgroGrow (WhatsApp Business, email) y los textos legales.
