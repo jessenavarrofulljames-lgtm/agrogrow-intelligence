@@ -80,6 +80,17 @@ const ok = (n, c, d = '') => (res.push({ prueba: n, ok: !!c, detalle: d }), cons
   const exp = await page.evaluate(async () => await (await fetch('/api/exportar?tabla=establecimientos')).text());
   ok('El campo interno no se guardó', !/Segmento interno|;A;|;B;/.test(exp));
 
+  // Filtro previo (piloto 15/12/2026)
+  const pf = await api('/establecimientos', 'POST', { nombre_comercial: 'Pérez García Juan', localidad: 'Villaprueba', provincia: 'Lugo', tipo: 'agrotienda' });
+  const pr1 = await api('/establecimientos', 'POST', { nombre_comercial: 'Protectora Amigos', localidad: 'Villaprueba', provincia: 'Lugo', tipo: 'mascotas' });
+  const ag1 = await api('/establecimientos', 'POST', { nombre_comercial: 'Agrocentro Prueba SL', localidad: 'Villaprueba', provincia: 'Lugo', tipo: 'agrotienda' });
+  const fp = async (id) => (await api(`/establecimientos/${id}`)).data.establecimiento.filtro_previo;
+  ok('Filtro previo: persona física, no comercio y apto', (await fp(pf.data.id)) === 'persona_fisica' && (await fp(pr1.data.id)) === 'no_comercio' && (await fp(ag1.data.id)) === null);
+  await api(`/establecimientos/${pf.data.id}`, 'PATCH', { nombre_comercial: 'Piensos Juan' });
+  const aptos = await api('/establecimientos?filtro=apto&q=Villaprueba');
+  ok('Con nombre comercial vuelve a ser auditable y el filtro de la lista funciona', (await fp(pf.data.id)) === null && aptos.data.total === 2, String(aptos.data.total));
+  for (const x of [pf, pr1, ag1]) await api(`/establecimientos/${x.data.id}`, 'DELETE');
+
   // --- Auditoría ---
   await page.goto(BASE + `/#/e/${uno.id}?tab=auditoria`);
   await page.waitForSelector('#fa');

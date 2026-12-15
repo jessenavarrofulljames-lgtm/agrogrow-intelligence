@@ -28,6 +28,7 @@ function buscadores(e) {
   ].join(' · ');
 }
 
+const FILTRO = { persona_fisica: 'Sin nombre comercial', no_comercio: 'No es comercio' };
 const OPORT = { muy_alta: 'Muy alta', alta: 'Alta', media: 'Media', baja: 'Baja', sin_datos: 'Sin datos suficientes' };
 const PRIOR = { alta: 'Alta', media: 'Media', baja: 'Baja', datos: 'Faltan datos' };
 const SERV = { local: 'Arranque Local', web: 'Web', catalogo: 'Web con catálogo', visible: 'Visible', activo: 'Activo', impulso: 'Impulso', mant_web: 'Mant. web', mant_catalogo: 'Mant. catálogo' };
@@ -126,7 +127,8 @@ function filtrosHtml(f = {}, { fechas = false } = {}) {
     <label>Estado <select name="estado">${opciones(META.estados, f.estado, 'Todos')}</select></label>
     ${fechas ? '' : `<label>Prioridad <select name="prioridad">${opciones(Object.entries(PRIOR), f.prioridad, 'Todas')}</select></label>
     <label>Tipo <select name="tipo">${opciones(META.tipos.map((t) => [t, t]), f.tipo, 'Todos')}</select></label>
-    <label>Auditado <select name="auditado">${opciones([['1', 'Sí'], ['0', 'No']], f.auditado, 'Todos')}</select></label>`}
+    <label>Auditado <select name="auditado">${opciones([['1', 'Sí'], ['0', 'No']], f.auditado, 'Todos')}</select></label>
+    <label>Filtro previo <select name="filtro">${opciones([['apto', 'Auditables'], ['excluido', 'Excluidos']], f.filtro, 'Todos')}</select></label>`}
     <button class="sec peq" type="submit">Aplicar</button> <button class="sec peq" type="button" id="limpiar">Limpiar</button>
   </form>`;
 }
@@ -250,7 +252,7 @@ async function tablaEst(f) {
       .map(
         (e) => `<tr>
         <td class="muted">${esc(e.codigo)}</td>
-        <td><a href="#/e/${e.id}">${esc(e.nombre_comercial)}</a>${e.verificacion === 'dudoso' ? ' <span class="etq hip">dudoso</span>' : ''}${e.razon_social && e.razon_social !== e.nombre_comercial ? `<br><span class="muted">${esc(e.razon_social)}</span>` : ''}</td>
+        <td><a href="#/e/${e.id}">${esc(e.nombre_comercial)}</a>${e.verificacion === 'dudoso' ? ' <span class="etq hip">dudoso</span>' : ''}${e.filtro_previo ? ` <span class="etq op-sin_datos">${FILTRO[e.filtro_previo]}</span>` : ''}${e.razon_social && e.razon_social !== e.nombre_comercial ? `<br><span class="muted">${esc(e.razon_social)}</span>` : ''}</td>
         <td>${esc(e.localidad || '')}<br><span class="muted">${esc(e.provincia || '')}</span></td>
         <td>${esc(e.tipo)}</td>
         <td class="n">${etqScore(e)}</td>
@@ -572,7 +574,7 @@ function tabContrato(cont, d) {
 // ---------- Cola de auditoría y lotes automáticos ----------
 async function colaAuditoria(f) {
   const [pend, prov, trabajos] = await Promise.all([
-    api('/establecimientos?' + qs({ auditado: '0', orden: 'provincia', limit: 50, ...f })),
+    api('/establecimientos?' + qs({ auditado: '0', orden: 'provincia', limit: 50, filtro: 'apto', ...f })),
     api('/establecimientos?' + qs({ confianza: 'baja', limit: 50, orden: 'reciente' })),
     api('/trabajos'),
   ]);
@@ -583,7 +585,8 @@ async function colaAuditoria(f) {
     <section class="card"><h2>Revisión automática por lotes</h2>
       <p>Analiza la web de los establecimientos que la tengan registrada y aún no estén auditados: HTTPS, móvil, año de actualización, WhatsApp, teléfono, formulario, redes y catálogo. Respeta robots.txt, guarda caché de 7 días, reintenta una vez y se puede reanudar si se corta. No da nada por cerrado: deja borradores para revisar.</p>
       <p class="muted">Google Business Profile, reseñas y redes no se consultan automáticamente: requieren la API de Google Places (de pago por uso) o revisión manual. Ver Configuración.</p>
-      <div class="acciones"><button id="lote">Crear lote con las webs pendientes</button></div>
+      <div class="acciones"><button id="lote">Crear lote con las webs pendientes</button> <button class="sec" id="filtro-previo">Recalcular filtro previo</button></div>
+      <p class="muted">Filtro previo: quedan fuera de la cola los registros con nombre de persona sin nombre comercial y los que no son comercio (protectoras, asociaciones…). Si pones el nombre comercial en la ficha, vuelven a la cola.</p>
       <div id="prog" style="margin-top:10px"></div>
       ${trabajos.length ? `<h3 style="margin-top:12px">Lotes</h3><table><tbody>${trabajos.map((t) => `<tr><td>#${t.id}</td><td>${esc(t.estado)}</td><td>${t.cursor}/${t.total} · ${t.ok} ok · ${t.fallos} fallos</td><td>${t.estado !== 'terminado' ? `<button class="sec peq" data-reanudar="${t.id}">Reanudar</button>` : ''}</td></tr>`).join('')}</tbody></table>` : ''}
     </section>
@@ -597,6 +600,11 @@ async function colaAuditoria(f) {
   ${pend.filas.map((e) => `<tr><td>${esc(e.nombre_comercial)}</td><td>${esc(e.localidad || '')} · ${esc(e.provincia || '')}</td><td>${esc(e.tipo)}</td><td>${e.web_url ? esc(e.web_url) : '<span class="muted">sin web registrada</span>'}</td><td><a class="btn sec peq" href="#/e/${e.id}?tab=auditoria">Auditar</a></td></tr>`).join('')}
   </tbody></table></div>`;
   bindFiltros('#/auditoria');
+  $('#filtro-previo').onclick = async () => {
+    const r = await api('/filtro-previo', 'POST');
+    toast(`Filtro recalculado: ${r.resumen.map((x) => `${x.f === 'apto' ? 'auditables' : FILTRO[x.f]} ${nf(x.n)}`).join(' · ')}`);
+    router();
+  };
   const correr = async (id) => {
     const prog = $('#prog');
     let parar = false;

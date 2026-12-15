@@ -4,7 +4,7 @@
  */
 import { type Env, crearSesion, cerrarSesion, leerSesion, verificarPassword, hashIp, hashPassword } from './auth';
 import { BLOQUES, INDICADORES, RUBRICA_VERSION, SEGMENTOS, calcularScore, recomendar, normalizarRespuestas, type Precios, type Respuestas } from './scoring';
-import { claveDedup, claveTexto, nombrePropio, normalizarProvincia, normalizarPais, inferirTipo, soloDigitos, dominio, similitud, ccaaDe } from './normalizar';
+import { claveDedup, claveTexto, nombrePropio, normalizarProvincia, normalizarPais, inferirTipo, soloDigitos, dominio, similitud, ccaaDe, filtroPrevio } from './normalizar';
 import { revisarWeb, type AutoWeb } from './autoweb';
 import { diagnostico, borradores } from './textos';
 
@@ -201,6 +201,12 @@ async function api(req: Request, env: Env, url: URL, usuario: string): Promise<R
   }
   if (p === '/importar' && m === 'POST') return importar(env, usuario, await cuerpo(req));
   if (p === '/duplicados' && m === 'GET') return duplicados(env);
+  if (p === '/filtro-previo' && m === 'POST') {
+    const n = await recalcularFiltro(env);
+    await log(env, usuario, 'filtro_previo', null, 'recalcular', { cambiados: n });
+    const r = await env.DB.prepare("SELECT COALESCE(filtro_previo,'apto') f, COUNT(*) n FROM establecimientos WHERE deleted_at IS NULL GROUP BY 1").all();
+    return json({ cambiados: n, resumen: r.results });
+  }
 
   if (seg[0] === 'actividades') {
     if (m === 'GET') {
@@ -341,7 +347,7 @@ async function api(req: Request, env: Env, url: URL, usuario: string): Promise<R
 // ---------------------------------------------------------------------------
 // Establecimientos
 const COLS_LISTA =
-  'id, codigo, nombre_comercial, razon_social, entidad, tipo, pais, provincia, localidad, web_url, telefono, score, score_min, score_max, score_definitivo, cobertura, confianza, oportunidad, segmentos, servicio_recomendado, necesidad_principal, ticket_inicial, mrr_potencial, prioridad, estado, autorizacion_contacto, ultimo_contacto, proxima_accion, proxima_accion_fecha, verificacion, fecha_auditoria, duplicado_de, valoracion, num_resenas';
+  'id, codigo, nombre_comercial, razon_social, entidad, tipo, pais, provincia, localidad, web_url, telefono, score, score_min, score_max, score_definitivo, cobertura, confianza, oportunidad, segmentos, servicio_recomendado, necesidad_principal, ticket_inicial, mrr_potencial, prioridad, estado, autorizacion_contacto, ultimo_contacto, proxima_accion, proxima_accion_fecha, verificacion, fecha_auditoria, duplicado_de, valoracion, num_resenas, filtro_previo';
 
 type Filtro = { where: string[]; vals: unknown[] };
 function filtros(url: URL, alias = ''): Filtro {
@@ -378,6 +384,8 @@ function filtros(url: URL, alias = ''): Filtro {
   }
   if (q.get('score_min')) (where.push(`COALESCE(${a}score, (${a}score_min+${a}score_max)/2) >= ?`), vals.push(Number(q.get('score_min'))));
   if (q.get('score_max')) (where.push(`COALESCE(${a}score, (${a}score_min+${a}score_max)/2) <= ?`), vals.push(Number(q.get('score_max'))));
+  if (q.get('filtro') === 'apto') where.push(`${a}filtro_previo IS NULL`);
+  if (q.get('filtro') === 'excluido') where.push(`${a}filtro_previo IS NOT NULL`);
   if (q.get('auditado') === '1') where.push(`${a}fecha_auditoria IS NOT NULL`);
   if (q.get('auditado') === '0') where.push(`${a}fecha_auditoria IS NULL`);
   if (q.get('q')) {
@@ -452,8 +460,19 @@ async function crear(env: Env, usuario: string, b: Record<string, unknown>) {
   )
     .bind(codigo, nombre, txt(b.razon_social, 200), txt(b.entidad, 20) || 'establecimiento', claveTexto(txt(b.razon_social, 200)) || null, TIPOS.includes(String(b.tipo)) ? b.tipo : 'otro', normalizarPais(txt(b.pais, 60)), prov.nombre || null, localidad || null, txt(b.cp, 10), txt(b.direccion, 200), txt(b.web_url, 300), txt(b.maps_url, 500), txt(b.telefono, 30), txt(b.email, 120), txt(b.facebook_url, 300), txt(b.instagram_url, 300), txt(b.observaciones, 4000), txt(b.fuente, 300) || 'Alta manual', aut, clave)
     .first<{ id: number }>();
+  await recalcularFiltro(env, 'id=?', [r!.id]);
   await log(env, usuario, 'establecimiento', r!.id, 'crear', { nombre });
   return json({ id: r!.id, codigo });
+}
+
+/** Recalcula el filtro previo de los registros indicados (todos si no hay condición). */
+async function recalcularFiltro(env: Env, cond = '1=1', binds: unknown[] = []) {
+  const r = await env.DB.prepare(`SELECT id, nombre_comercial, razon_social, filtro_previo FROM establecimientos WHERE ${cond}`).bind(...binds).all<{ id: number; nombre_comercial: string; razon_social: string | null; filtro_previo: string | null }>();
+  const cambios = r.results.map((e) => ({ id: e.id, f: filtroPrevio(e.nombre_comercial, e.razon_social) })).filter((x, i) => x.f !== r.results[i].filtro_previo);
+  for (let i = 0; i < cambios.length; i += 50) {
+    await env.DB.batch(cambios.slice(i, i + 50).map((c) => env.DB.prepare('UPDATE establecimientos SET filtro_previo=? WHERE id=?').bind(c.f, c.id)));
+  }
+  return cambios.length;
 }
 
 async function actualizar(env: Env, usuario: string, id: number, b: Record<string, unknown>) {
@@ -499,6 +518,7 @@ async function actualizar(env: Env, usuario: string, id: number, b: Record<strin
       .bind(id, `${ESTADOS.find((e) => e[0] === cambios.estado[0])?.[1] ?? cambios.estado[0]} → ${ESTADOS.find((e) => e[0] === estado)?.[1]}`)
       .run();
   }
+  if (cambios.nombre_comercial || cambios.razon_social) await recalcularFiltro(env, 'id=?', [id]);
   await log(env, usuario, 'establecimiento', id, 'editar', cambios);
   return json({ ok: true, cambios: Object.keys(cambios).length });
 }
@@ -670,6 +690,7 @@ async function importar(env: Env, usuario: string, b: { lote_id?: number; lote?:
   });
   for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
   await env.DB.prepare('UPDATE lotes SET filas=filas+?, insertadas=insertadas+?, duplicadas=duplicadas+? WHERE id=?').bind(b.filas.length, insertadas, duplicadas, loteId).run();
+  await recalcularFiltro(env, 'lote_id=?', [loteId]);
   if (b.ultimo) {
     // Sucursales: misma razón social en varias localidades.
     await env.DB.prepare(
